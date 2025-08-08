@@ -1,0 +1,986 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nora Impresa Edile | Costruiamo Valore, dal Progetto alla Realtà</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/phosphor-icons"></script>
+
+    <style>
+        :root {
+            --slate-blue: #2B3A42;
+            --terracotta: #B87352;
+            --gold: #D4AF37;
+            --alabaster: #F2F0EB;
+            --dark-bg: #1a242a; /* Slightly darker than slate blue for depth */
+
+            --font-heading: 'Poppins', sans-serif;
+            --font-body: 'Lora', serif;
+
+            --glow-color: rgba(212, 175, 55, 0.7);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--dark-bg);
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--alabaster);
+            background-color: var(--dark-bg);
+            line-height: 1.7;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .cursor-dot, .cursor-outline {
+            pointer-events: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out, transform 0.2s ease-in-out;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--gold);
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(212, 175, 55, 0.2);
+            border: 1px solid var(--gold);
+        }
+
+        body.cursor-visible .cursor-dot,
+        body.cursor-visible .cursor-outline {
+            opacity: 1;
+        }
+        
+        a, button {
+            cursor: none;
+        }
+        
+        a:hover ~ .cursor-outline,
+        button:hover ~ .cursor-outline,
+        .interactive:hover ~ .cursor-outline {
+            transform: translate(-50%, -50%) scale(1.5);
+            background-color: rgba(212, 175, 55, 0.3);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--alabaster);
+        }
+
+        h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+        h2 { font-size: clamp(2rem, 5vw, 3rem); }
+        h3 { font-size: clamp(1.5rem, 4vw, 2rem); }
+        p { margin-bottom: 1rem; color: #d1d1d1; }
+        a { color: var(--gold); text-decoration: none; transition: color 0.3s ease; }
+        a:hover { color: var(--alabaster); }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            text-transform: uppercase;
+            border-radius: 50px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .btn-primary {
+            background-color: var(--gold);
+            color: var(--slate-blue);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px var(--glow-color);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+        }
+        .btn-secondary:hover {
+            background-color: var(--gold);
+            color: var(--slate-blue);
+        }
+
+        /* --- Header --- */
+        .header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+        .header.scrolled {
+            background-color: rgba(43, 58, 66, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--alabaster);
+        }
+        .logo span { color: var(--gold); }
+
+        .main-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        .main-nav a {
+            color: var(--alabaster);
+            font-family: var(--font-heading);
+            font-weight: 400;
+            position: relative;
+        }
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--gold);
+            transition: width 0.3s ease;
+        }
+        .main-nav a:hover::after, .main-nav a.active::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 1001;
+        }
+        .hamburger .line {
+            width: 25px;
+            height: 2px;
+            background-color: var(--alabaster);
+            transition: all 0.3s ease;
+        }
+        
+        /* --- Scroll Reveal Animations --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Hero Section --- */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-top: 80px; /* Header height */
+            background: linear-gradient(rgba(26, 36, 42, 0.8), rgba(26, 36, 42, 0.8)), url('https://images.unsplash.com/photo-1581094371996-2241b73c45aa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80') no-repeat center center/cover;
+        }
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .hero-content h1 {
+            text-shadow: 0 0 20px rgba(0,0,0,0.7);
+        }
+        .hero-content .subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            color: var(--alabaster);
+            margin: 1.5rem 0 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* --- Services Section --- */
+        #servizi {
+            background-color: var(--slate-blue);
+        }
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .section-title h2 {
+            margin-bottom: 0.5rem;
+        }
+        .section-title p {
+            font-size: 1.1rem;
+            color: var(--gold);
+            font-family: var(--font-heading);
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+        .service-card {
+            background-color: var(--dark-bg);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border-radius: 10px;
+            border: 1px solid rgba(184, 115, 82, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        .service-card .icon {
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+        .service-card h3 {
+            color: var(--alabaster);
+            margin-bottom: 1rem;
+        }
+        .service-card p {
+            font-size: 0.95rem;
+            color: #b0b0b0;
+        }
+
+        /* --- About Us Section --- */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .about-image {
+            position: relative;
+        }
+        .about-image img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        .about-image::before {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 100%;
+            height: 100%;
+            border: 3px solid var(--terracotta);
+            border-radius: 10px;
+            z-index: 1;
+            transition: all 0.4s ease;
+        }
+        .about-image:hover::before {
+             bottom: -10px;
+             right: -10px;
+        }
+        
+        .usp-grid {
+            margin-top: 3rem;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            text-align: center;
+        }
+        .usp-item h4 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        /* --- Projects Section --- */
+        #progetti {
+            background-color: var(--slate-blue);
+        }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            height: 350px;
+        }
+        .project-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .project-card:hover img {
+            transform: scale(1.1);
+        }
+        .project-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(26, 36, 42, 0.95), transparent);
+            color: var(--alabaster);
+            padding: 3rem 1.5rem 1.5rem;
+            transform: translateY(50%);
+            opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+        .project-card:hover .project-overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .project-overlay h4 {
+            margin-bottom: 0.5rem;
+            color: var(--alabaster);
+        }
+        .project-overlay p {
+            font-size: 0.9rem;
+            color: #d1d1d1;
+        }
+        
+        /* The Arch Motif for Project Cards */
+        .project-card.arch-clip {
+            clip-path: path('M0,10 C0,10 0,350 0,350 C120,350 120,250 200,250 C280,250 280,350 400,350 C400,350 400,10 400,10 L0,10 z');
+            height: 380px; /* Adjust height for the arch */
+        }
+        @media (max-width: 450px) {
+            .project-card.arch-clip {
+                clip-path: none; /* Disable clip-path on smaller screens if it causes issues */
+                height: 350px;
+            }
+        }
+
+
+        /* --- Process Section --- */
+        .process-timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .process-timeline::after {
+            content: '';
+            position: absolute;
+            width: 3px;
+            background-color: var(--terracotta);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1.5px;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after { /* The circle on the timeline */
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -14px;
+            background-color: var(--dark-bg);
+            border: 4px solid var(--gold);
+            top: 25px;
+            border-radius: 50%;
+            z-index: 1;
+            transition: background-color 0.3s ease;
+        }
+        .timeline-item:hover::after {
+            background-color: var(--gold);
+        }
+        .timeline-item.left { left: 0; }
+        .timeline-item.right { left: 50%; }
+        .timeline-item.left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 32px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid var(--slate-blue);
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent var(--slate-blue);
+        }
+        .timeline-item.right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 32px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid var(--slate-blue);
+            border-width: 10px 10px 10px 0;
+            border-color: transparent var(--slate-blue) transparent transparent;
+        }
+        .timeline-item.right::after { left: -11px; }
+
+        .timeline-content {
+            padding: 20px 30px;
+            background-color: var(--slate-blue);
+            position: relative;
+            border-radius: 6px;
+        }
+        .timeline-content h4 { color: var(--gold); }
+
+        /* --- CTA Section --- */
+        #cta {
+            background-color: var(--terracotta);
+        }
+        .cta-content {
+            text-align: center;
+        }
+        .cta-content h2 {
+            color: var(--dark-bg);
+        }
+        .cta-content p {
+            color: var(--dark-bg);
+            margin: 1rem auto 2rem;
+            max-width: 600px;
+        }
+        #cta .btn-primary {
+            background-color: var(--slate-blue);
+            color: var(--alabaster);
+            border-color: var(--slate-blue);
+        }
+        #cta .btn-primary:hover {
+            background-color: var(--dark-bg);
+            border-color: var(--dark-bg);
+            box-shadow: none;
+        }
+        
+        /* --- Contact Section --- */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+        .contact-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .contact-form input, .contact-form textarea {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--slate-blue);
+            border: 1px solid var(--terracotta);
+            border-radius: 5px;
+            color: var(--alabaster);
+            font-family: var(--font-body);
+        }
+        .contact-form input::placeholder, .contact-form textarea::placeholder {
+            color: #aaa;
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        .contact-info p {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+        .contact-info i {
+            font-size: 1.5rem;
+            color: var(--gold);
+        }
+        .map-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--terracotta);
+        }
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            filter: grayscale(1) invert(0.9) contrast(0.8);
+        }
+
+        /* --- Footer --- */
+        .footer {
+            background-color: var(--slate-blue);
+            padding: 4rem 5% 2rem;
+            text-align: center;
+        }
+        .footer-logo {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .social-links a {
+            font-size: 1.8rem;
+            margin: 0 1rem;
+            color: var(--alabaster);
+            transition: color 0.3s ease;
+        }
+        .social-links a:hover {
+            color: var(--gold);
+        }
+        .copyright {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 992px) {
+            .about-content, .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .about-image { margin-bottom: 3rem; }
+        }
+
+        @media (max-width: 768px) {
+            .main-nav {
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 100vh;
+                background-color: var(--slate-blue);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transform: translateX(100%);
+                transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+                display: flex;
+            }
+            .main-nav.active {
+                transform: translateX(0);
+            }
+            .main-nav ul {
+                flex-direction: column;
+                text-align: center;
+                gap: 2.5rem;
+            }
+            .main-nav a {
+                font-size: 1.5rem;
+            }
+            .hamburger {
+                display: flex;
+            }
+            .hamburger.active .line:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            .hamburger.active .line:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger.active .line:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -5px);
+            }
+            
+            .process-timeline::after {
+                left: 31px;
+            }
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            .timeline-item.left::before, .timeline-item.right::before {
+                left: 60px;
+                border: medium solid var(--slate-blue);
+                border-width: 10px 10px 10px 0;
+                border-color: transparent var(--slate-blue) transparent transparent;
+            }
+            .timeline-item.left::after, .timeline-item.right::after {
+                left: 15px;
+            }
+            .timeline-item.right { left: 0%; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <header class="header">
+        <a href="#home" class="logo interactive">Nora<span>.</span>Edile</a>
+        <nav class="main-nav">
+            <ul>
+                <li><a href="#home" class="interactive">Home</a></li>
+                <li><a href="#chisiamo" class="interactive">Chi Siamo</a></li>
+                <li><a href="#servizi" class="interactive">Servizi</a></li>
+                <li><a href="#progetti" class="interactive">Progetti</a></li>
+                <li><a href="#processo" class="interactive">Processo</a></li>
+                <li><a href="#contatti" class="interactive">Contatti</a></li>
+            </ul>
+        </nav>
+        <div class="hamburger interactive">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section id="home">
+            <div class="container">
+                <div class="hero-content reveal">
+                    <h1>Costruiamo Valore, dal Progetto alla Realtà.</h1>
+                    <p class="subtitle">La vostra impresa edile di fiducia per ristrutturazioni e nuove costruzioni di eccellenza. La maestria artigiana incontra l'innovazione edile.</p>
+                    <a href="#progetti" class="btn btn-primary interactive">Scopri i Nostri Progetti</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="servizi">
+            <div class="container">
+                <div class="section-title reveal">
+                    <p>I Nostri Servizi</p>
+                    <h2>Cosa Facciamo</h2>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card reveal interactive">
+                        <i class="ph-house-line icon"></i>
+                        <h3>Ristrutturazioni</h3>
+                        <p>Trasformiamo spazi esistenti in ambienti moderni e funzionali, curando ogni dettaglio dal concept alla consegna.</p>
+                    </div>
+                    <div class="service-card reveal interactive">
+                        <i class="ph-buildings icon"></i>
+                        <h3>Nuove Costruzioni</h3>
+                        <p>Realizziamo edifici residenziali e commerciali da zero, garantendo solidità strutturale e design all'avanguardia.</p>
+                    </div>
+                    <div class="service-card reveal interactive">
+                        <i class="ph-paint-roller icon"></i>
+                        <h3>Facciate e Cappotto Termico</h3>
+                        <p>Miglioriamo l'estetica e l'efficienza energetica del vostro immobile con interventi mirati su facciate e isolamento termico.</p>
+                    </div>
+                    <div class="service-card reveal interactive">
+                        <i class="ph-shield-check icon"></i>
+                        <h3>Impermeabilizzazioni</h3>
+                        <p>Proteggiamo la vostra struttura da infiltrazioni e umidità con le migliori tecniche e materiali impermeabilizzanti sul mercato.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- About Us Section -->
+        <section id="chisiamo">
+            <div class="container">
+                <div class="about-content">
+                    <div class="about-text reveal">
+                        <div class="section-title" style="text-align: left; margin-bottom: 2rem;">
+                            <p>La Nostra Storia</p>
+                            <h2>Chi Siamo</h2>
+                        </div>
+                        <p>Fondata sulla passione per l'edilizia di qualità e su una solida tradizione familiare, Nora Impresa Edile è il partner che unisce l'esperienza decennale alla ricerca delle più moderne soluzioni costruttive. La nostra missione è semplice: costruire valore che duri nel tempo.</p>
+                        <p>Crediamo nella trasparenza, nella meticolosità e in un rapporto diretto con il cliente. Ogni progetto è una storia a sé, e noi siamo qui per scriverla insieme a voi, con fondamenta solide e un'attenzione impeccabile ai dettagli.</p>
+                        <div class="usp-grid">
+                            <div class="usp-item">
+                                <h4>Qualità dei Materiali</h4>
+                                <p>Selezioniamo solo i migliori materiali per garantire durabilità e performance.</p>
+                            </div>
+                            <div class="usp-item">
+                                <h4>Processo Trasparente</h4>
+                                <p>Comunicazione chiara e aggiornamenti costanti in ogni fase del lavoro.</p>
+                            </div>
+                            <div class="usp-item">
+                                <h4>Esperienza Decennale</h4>
+                                <p>Un bagaglio di competenze consolidato al servizio del vostro progetto.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="about-image reveal interactive">
+                        <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80" alt="Team di Nora Impresa Edile al lavoro">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="progetti">
+            <div class="container">
+                <div class="section-title reveal">
+                    <p>Portfolio</p>
+                    <h2>Progetti Realizzati</h2>
+                </div>
+                <div class="projects-grid">
+                    <div class="project-card interactive reveal">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80" alt="Villa moderna ristrutturata">
+                        <div class="project-overlay">
+                            <h4>Villa Privata - Como</h4>
+                            <p>Ristrutturazione completa e ampliamento con focus su efficienza energetica e design minimalista.</p>
+                        </div>
+                    </div>
+                    <div class="project-card interactive reveal arch-clip">
+                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80" alt="Nuova costruzione residenziale">
+                        <div class="project-overlay">
+                            <h4>Complesso Residenziale - Milano</h4>
+                            <p>Nuova costruzione di unità abitative con standard elevati di comfort e sostenibilità.</p>
+                        </div>
+                    </div>
+                    <div class="project-card interactive reveal">
+                        <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1770&q=80" alt="Restauro facciata storica">
+                        <div class="project-overlay">
+                            <h4>Palazzo Storico - Bergamo</h4>
+                            <p>Restauro conservativo della facciata e rifacimento del tetto nel rispetto dei vincoli storici.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Process Section -->
+        <section id="processo">
+            <div class="container">
+                <div class="section-title reveal">
+                    <p>Il Nostro Metodo</p>
+                    <h2>Un Processo Chiaro e Definito</h2>
+                </div>
+                <div class="process-timeline">
+                    <div class="timeline-item left reveal">
+                        <div class="timeline-content">
+                            <h4>1. Consulenza e Preventivo</h4>
+                            <p>Ascoltiamo le vostre esigenze e conduciamo un sopralluogo per formulare un preventivo dettagliato e trasparente.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right reveal">
+                        <div class="timeline-content">
+                            <h4>2. Progettazione</h4>
+                            <p>Definiamo il progetto esecutivo, selezioniamo i materiali e pianifichiamo ogni fase dei lavori in accordo con voi.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item left reveal">
+                        <div class="timeline-content">
+                            <h4>3. Esecuzione Lavori</h4>
+                            <p>Il nostro team di artigiani qualificati realizza l'opera a regola d'arte, sotto la supervisione costante di un capo progetto.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item right reveal">
+                        <div class="timeline-content">
+                            <h4>4. Consegna Chiavi in Mano</h4>
+                            <p>Completiamo il lavoro con pulizia finale e collaudo, consegnandovi il vostro nuovo spazio pronto da vivere.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section id="cta">
+            <div class="container">
+                <div class="cta-content reveal">
+                    <h2>Pronto a dare forma al tuo progetto?</h2>
+                    <p>Contattaci oggi stesso. Il nostro team è a tua disposizione per una consulenza senza impegno e per fornirti un preventivo gratuito e personalizzato.</p>
+                    <a href="#contatti" class="btn btn-primary interactive">Richiedi un Preventivo Gratuito</a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Contact Section -->
+        <section id="contatti">
+            <div class="container">
+                 <div class="section-title reveal">
+                    <p>Mettiamoci in Contatto</p>
+                    <h2>Contatti e Sede</h2>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-form reveal">
+                        <form>
+                            <div class="form-group">
+                                <input type="text" name="name" placeholder="Il tuo nome" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" name="email" placeholder="La tua email" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea name="message" rows="6" placeholder="Il tuo messaggio" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary interactive">Invia Messaggio</button>
+                        </form>
+                    </div>
+                    <div class="contact-info reveal">
+                        <p><i class="ph-phone-call"></i> <a href="tel:+391234567890">+39 123 456 7890</a></p>
+                        <p><i class="ph-envelope-simple"></i> <a href="mailto:info@noraimpresaedile.com">info@noraimpresaedile.com</a></p>
+                        <p><i class="ph-map-pin"></i> Via dell'Edilizia 123, 20100 Milano, Italia</p>
+                        <div class="map-container">
+                             <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2797.942930206145!2d9.18784401584869!3d45.47167527910115!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4786c142a592e35d%3A0x138253a6934177b!2sPiazza%20del%20Duomo%2C%2020122%20Milano%20MI!5e0!3m2!1sit!2sit!4v1668525791232!5m2!1sit!2sit" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <a href="#home" class="logo footer-logo interactive">Nora<span>.</span>Edile</a>
+        <div class="social-links">
+            <a href="#" aria-label="Facebook" class="interactive"><i class="ph-facebook-logo"></i></a>
+            <a href="#" aria-label="Instagram" class="interactive"><i class="ph-instagram-logo"></i></a>
+            <a href="#" aria-label="LinkedIn" class="interactive"><i class="ph-linkedin-logo"></i></a>
+        </div>
+        <p class="copyright">&copy; 2024 Nora Impresa Edile. Tutti i diritti riservati. P.IVA 12345678901</p>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Custom Cursor Logic ---
+            const cursorDot = document.querySelector('.cursor-dot');
+            const cursorOutline = document.querySelector('.cursor-outline');
+            let cursorVisible = false;
+            let lastMoveTime = 0;
+
+            const moveCursor = (e) => {
+                const posX = e.clientX;
+                const posY = e.clientY;
+
+                if (!cursorVisible) {
+                    cursorVisible = true;
+                    document.body.classList.add('cursor-visible');
+                }
+
+                cursorDot.style.left = `${posX}px`;
+                cursorDot.style.top = `${posY}px`;
+
+                cursorOutline.animate({
+                    left: `${posX}px`,
+                    top: `${posY}px`
+                }, { duration: 500, fill: "forwards" });
+                
+                lastMoveTime = Date.now();
+            };
+
+            window.addEventListener('mousemove', moveCursor);
+
+            // Hide cursor if it stops moving
+            setInterval(() => {
+                if (cursorVisible && Date.now() - lastMoveTime > 3000) {
+                    cursorVisible = false;
+                    document.body.classList.remove('cursor-visible');
+                }
+            }, 1000);
+            
+            // --- Header Scroll Effect ---
+            const header = document.querySelector('.header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+            });
+
+            // --- Hamburger Menu Logic ---
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.main-nav');
+            const navLinks = document.querySelectorAll('.main-nav a');
+
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+
+            // --- Intersection Observer for Scroll Animations ---
+            const revealElements = document.querySelectorAll('.reveal');
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Optional: unobserve after revealing to prevent re-animation
+                        // observer.unobserve(entry.target);
+                    } else {
+                        // Optional: remove class to re-animate on scroll up
+                         entry.target.classList.remove('visible');
+                    }
+                });
+            }, observerOptions);
+
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- Active Nav Link on Scroll ---
+            const sections = document.querySelectorAll('section[id]');
+            window.addEventListener('scroll', navHighlighter);
+
+            function navHighlighter() {
+                let scrollY = window.pageYOffset;
+                sections.forEach(current => {
+                    const sectionHeight = current.offsetHeight;
+                    const sectionTop = current.offsetTop - 150;
+                    const sectionId = current.getAttribute('id');
+
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        document.querySelector('.main-nav a[href*=' + sectionId + ']').classList.add('active');
+                    } else {
+                         document.querySelector('.main-nav a[href*=' + sectionId + ']').classList.remove('active');
+                    }
+                });
+            }
+
+        });
+    </script>
+
+</body>
+</html>
+```
